@@ -1,0 +1,61 @@
+# Production stack for Coolify (Build Pack: Docker Compose).
+# Only "frontend" gets a domain. It passes /api to the backend; MySQL is never public.
+# Coolify generates the SERVICE_* values itself. Do not change them after the first deploy:
+# the database password and the encryption of saved API keys depend on them.
+services:
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    expose:
+      - "80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    init: true
+    shm_size: 512m
+    expose:
+      - "8000"
+    environment:
+      ENVIRONMENT: production
+      # Your public address, e.g. https://seo.example.com (no slash at the end)
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:?}
+      DATABASE_URL: mysql+pymysql://seopilot:${SERVICE_PASSWORD_MYSQL}@db:3306/seopilot?charset=utf8mb4
+      JWT_SECRET_KEY: ${SERVICE_PASSWORD_64_JWT}
+      AUDIT_REPORTS_DIR: /data/audit_reports
+      # Everything else (AI keys, SMTP, Razorpay, Google) is set in Admin > Platform Settings.
+    volumes:
+      - audit-reports:/data/audit_reports
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: seopilot
+      MYSQL_USER: seopilot
+      MYSQL_PASSWORD: ${SERVICE_PASSWORD_MYSQL}
+      MYSQL_ROOT_PASSWORD: ${SERVICE_PASSWORD_MYSQLROOT}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      # Over TCP, so the temporary server used during first setup does not count as ready
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u seopilot -p\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+volumes:
+  mysql-data:
+  audit-reports:

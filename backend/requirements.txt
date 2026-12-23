@@ -1,0 +1,22 @@
+fastapi
+uvicorn[standard]
+sqlalchemy>=2.0,<2.1  # 2.1 needs compiled modules that Windows Smart App Control can block
+pymysql
+cryptography
+alembic
+pydantic
+pydantic-settings
+python-dotenv
+passlib[bcrypt]
+python-jose[cryptography]
+httpx
+beautifulsoup4
+lxml
+playwright
+scrapy
+openai
+anthropic
+pytest
+email-validator
+google-genai
+openpyxl

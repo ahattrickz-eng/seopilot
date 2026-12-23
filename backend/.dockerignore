@@ -1,0 +1,11 @@
+venv
+.venv
+.env
+.env.*
+audit_reports
+tests
+**/__pycache__
+*.pyc
+.pytest_cache
+Dockerfile
+.dockerignore
