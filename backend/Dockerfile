@@ -7,8 +7,9 @@ ENV PYTHONUNBUFFERED=1 \
 WORKDIR /app
 
 COPY requirements.txt constraints.txt ./
-RUN pip install --no-cache-dir -r requirements.txt -c constraints.txt \
-    && playwright install --with-deps --only-shell chromium
+RUN python -m pip install --no-cache-dir -r requirements.txt -c constraints.txt
+
+RUN python -m playwright install --with-deps --only-shell chromium
 
 COPY . .
 
