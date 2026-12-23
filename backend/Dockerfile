@@ -9,7 +9,9 @@ WORKDIR /app
 COPY requirements.txt constraints.txt ./
 RUN python -m pip install --no-cache-dir -r requirements.txt -c constraints.txt
 
-RUN python -m playwright install --with-deps --only-shell chromium
+RUN python -m playwright install-deps chromium
+
+RUN python -m playwright install --only-shell chromium
 
 COPY . .
 
