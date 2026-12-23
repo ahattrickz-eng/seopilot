@@ -9,7 +9,14 @@ WORKDIR /app
 COPY requirements.txt constraints.txt ./
 RUN python -m pip install --no-cache-dir -r requirements.txt -c constraints.txt
 
-RUN python -m playwright install-deps chromium
+# Playwright runs on its own bundled Node, which needs libatomic.so.1. The slim image does not
+# have it, and without it every playwright command stops with exit code 127.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libatomic1 \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN python -m playwright install-deps chromium \
+    && rm -rf /var/lib/apt/lists/*
 
 RUN python -m playwright install --only-shell chromium
 
