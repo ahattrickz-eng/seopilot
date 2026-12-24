@@ -16,7 +16,9 @@ services:
       interval: 15s
       timeout: 5s
       retries: 5
-        phpmyadmin:
+
+  # Database tool. It has no public address unless you give it a domain in Coolify.
+  phpmyadmin:
     image: phpmyadmin:5.2
     restart: unless-stopped
     environment:
@@ -46,11 +48,11 @@ services:
       # Everything else (AI keys, SMTP, Razorpay, Google) is set in Admin > Platform Settings.
       EMAIL_VERIFICATION_REQUIRED: "true"
       SMTP_HOST: ${SMTP_HOST}
-      SMTP_PORT: ${SMTP_PORT}
+      SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USERNAME: ${SMTP_USERNAME}
       SMTP_PASSWORD: ${SMTP_PASSWORD}
       SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL}
-      SMTP_FROM_NAME: ${SMTP_FROM_NAME}
+      SMTP_FROM_NAME: ${SMTP_FROM_NAME:-SEO Pilot}
     volumes:
       - audit-reports:/data/audit_reports
     depends_on:
