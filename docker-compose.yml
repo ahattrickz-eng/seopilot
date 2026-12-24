@@ -18,7 +18,7 @@ services:
       retries: 5
 
   # Database tool. It has no public address unless you give it a domain in Coolify.
-  phpmyadmin:
+    phpmyadmin:
     image: phpmyadmin:5.2
     restart: unless-stopped
     environment:
@@ -30,6 +30,10 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+volumes:
+  mysql-data:
+  audit-reports:
 
   backend:
     build: ./backend
